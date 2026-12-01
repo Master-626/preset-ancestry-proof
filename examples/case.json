@@ -1,0 +1,15 @@
+{
+  "title": "West Pier • winter preset revision",
+  "baseline": "# Original example: fictitious West Pier sample library. Do not use for printing.\n[vendor]\nname = West Pier training library\nconfig_version = 1.0.0\n\n[print:*common*]\nperimeters = 2\nfill_density = 18%\n\n[print:*skin*]\ninherits = *common*\nperimeters = 3\n\n[print:*bracket*]\ninherits = *common*\nperimeters = 3\n\n[print:Display shell]\nalias = Exhibition\ninherits = *skin*\nperimeters = 5\n\n[print:Tray series]\ninherits = *skin*\n\n[print:Service jig]\ninherits = *skin*; *bracket*\n\n[print:Corner bracket]\ninherits = *skin*\n\n[filament:*common*]\nfilament_type = PLA\n\n[filament:Studio spool]\ninherits = *common*\n\n[printer:Training machine]\nnozzle_diameter = 0.4\n",
+  "candidate": "# Original example: fictitious West Pier sample library. Do not use for printing.\n[vendor]\nname = West Pier training library\nconfig_version = 1.1.0\n\n[print:*common*]\nperimeters = 2\nfill_density = 18%\n\n[print:*skin*]\ninherits = *common*\nperimeters = 4\n\n[print:*bracket*]\ninherits = *common*\nperimeters = 3\n\n[print:Display shell]\nalias = Exhibition\ninherits = *skin*\nperimeters = 5\n\n[print:Tray series]\ninherits = *skin*\n\n[print:Service jig]\ninherits = *skin*; *bracket*\n\n[print:Corner bracket]\ninherits = *bracket*\n\n[filament:*common*]\nfilament_type = PLA\n\n[filament:Studio spool]\ninherits = *common*\n\n[printer:Training machine]\nnozzle_diameter = 0.4\n",
+  "presets": [
+    "print:Display shell",
+    "print:Tray series",
+    "print:Service jig",
+    "print:Corner bracket"
+  ],
+  "keys": [
+    "perimeters",
+    "fill_density"
+  ]
+}

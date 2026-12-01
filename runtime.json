@@ -1,0 +1,20 @@
+{
+  "title": "Preset Ancestry Proof",
+  "port": 8794,
+  "publicFiles": [
+    "index.html",
+    "src/app.mjs",
+    "src/engine.mjs",
+    "src/style.css",
+    "examples/case.json"
+  ],
+  "fileFields": {
+    "baseline": "text",
+    "candidate": "text"
+  },
+  "clearStatuses": [
+    "unchanged",
+    "masked"
+  ],
+  "use": "baselineFile and candidateFile accept native vendor INI text files relative to the case JSON."
+}

@@ -1,0 +1,22 @@
+{
+  "slug": "preset-ancestry-proof",
+  "members": [
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "cli.mjs",
+    "runtime.json",
+    "index.html",
+    "src/app.mjs",
+    "src/engine.mjs",
+    "src/style.css",
+    "examples/case.json",
+    "docs/architecture.md",
+    "docs/research.md",
+    "src/native-cli.mjs",
+    "docs/vendor-control.md",
+    "docs/media/cover.png",
+    "docs/media/workbench.png"
+  ],
+  "version": "1.0.0"
+}
