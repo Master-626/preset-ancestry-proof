@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';import {fileURLToPath} from 'node:url';import {spawnSync} from 'node:child_process';
 const cli=fileURLToPath(new URL('../cli.mjs',import.meta.url));const manifest=JSON.parse(readFileSync(new URL('../runtime.json',import.meta.url)));
 test('portable example, external files, no overwrite, recovery and machine exit status',()=>{
  const dir=mkdtempSync(path.join(tmpdir(),'review-'));const run=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd:dir,encoding:'utf8',maxBuffer:48*1024*1024});
@@ -10,5 +10,24 @@ test('portable example, external files, no overwrite, recovery and machine exit 
  const ext=run('audit','files.json','--out','evidence.json','--fail-on-findings');assert.equal(ext.status,3,ext.stderr);assert.deepEqual(JSON.parse(readFileSync(path.join(dir,'evidence.json'))),result);
  assert.equal(run('audit','case.json','--out','case.json').status,2);assert.equal(readFileSync(path.join(dir,'case.json'),'utf8'),source);
  writeFileSync(path.join(dir,'bad.json'),'{');assert.equal(run('audit','bad.json').status,2);assert.equal(run('audit','case.json').status,0)
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('audit rejects missing --out values without consuming options or writing files',()=>{
+ const dir=mkdtempSync(path.join(tmpdir(),'audit-arguments-'));
+ const run=(...args)=>spawnSync(process.execPath,[cli,...args],{cwd:dir,encoding:'utf8'});
+ try{
+  const demo=run('demo','case.json');assert.equal(demo.status,0,demo.stderr);
+  for(const args of [
+   ['--out'],
+   ['--out',''],
+   ['--out','--fail-on-findings'],
+   ['--out','--unknown'],
+   ['--fail-on-findings','--out','--fail-on-findings']
+  ]){
+   const result=run('audit','case.json',...args);assert.equal(result.status,2,result.stderr);
+   assert.match(result.stderr,/Invalid or missing argument: --out/);assert.equal(result.stdout,'');
+   assert.deepEqual(readdirSync(dir),['case.json']);
+  }
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
