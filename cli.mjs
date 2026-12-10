@@ -4,15 +4,15 @@ import {createServer} from 'node:http';import path from 'node:path';import {file
 import {stat,readFile,writeFile} from 'node:fs/promises';import {analyze} from './src/engine.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const manifest=JSON.parse(await readFile(path.join(root,'runtime.json'),'utf8'));
-const help=manifest.title+' 1.0.0\n  node cli.mjs serve [--port 0]\n  node cli.mjs demo <new-case.json>\n  node cli.mjs audit <case.json> [--out report.json] [--fail-on-findings]\n'+manifest.use;
+const help=manifest.title+' 1.0.0\n  node cli.mjs serve [--port 0]\n  node cli.mjs demo <new-case.json>\n  node cli.mjs inventory <old.ini> <new.ini>\n  node cli.mjs impact <old.ini> <new.ini> --preset print:NAME --key OPTION [--preset ...] [--key ...] [--out report.json] [--fail-on-findings]\n  node cli.mjs audit <case.json> [--out report.json] [--fail-on-findings]\n'+manifest.use;
 async function read(f){if((await stat(f)).size>25*1024*1024)throw Error('Input above 25 MiB: '+path.basename(f));return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await readFile(f))}
 const unbom=s=>s.replace(/^\uFEFF/,'');
 async function run(){const args=process.argv.slice(2),cmd=args.shift()||'serve';if(cmd==='--help'||cmd==='help'||cmd==='-h'){console.log(help);return}
- if(cmd==='inventory'||cmd==='impact'){const {native}=await import('./src/native-cli.mjs');return native(cmd,args)} if(cmd==='--version'){console.log('1.0.0');return}
+ if(cmd==='inventory'||cmd==='impact'){const {native}=await import('./src/native-cli.mjs');return native(cmd,args,manifest.clearStatuses)} if(cmd==='--version'){console.log('1.0.0');return}
  if(cmd==='demo'&&args.length===1){await writeFile(args[0],await readFile(path.join(root,'examples/case.json')),{flag:'wx'});return}
  if(cmd==='audit'){
  const f=args.shift();if(!f)throw Error(help);let out,fail=false;
- while(args.length){const k=args.shift();if(k==='--out'&&args.length&&!out)out=args.shift();else if(k==='--fail-on-findings')fail=true;else throw Error('Invalid or missing argument: '+k)}
+ while(args.length){const k=args.shift();if(k==='--out'&&args.length&&args[0]&&!args[0].startsWith('--')&&!out)out=args.shift();else if(k==='--fail-on-findings')fail=true;else throw Error('Invalid or missing argument: '+k)}
  const c=JSON.parse(unbom(await read(f)));if(!c||typeof c!=='object'||Array.isArray(c))throw Error('Invalid case object');
  for(const [field,kind] of Object.entries(manifest.fileFields)){if(!Object.hasOwn(c,field+'File'))continue;
  if(Object.hasOwn(c,field)||typeof c[field+'File']!=='string')throw Error('Use exactly one input for '+field);const d=await read(path.resolve(path.dirname(path.resolve(f)),c[field+'File']));c[field]=kind==='json'?JSON.parse(unbom(d)):d;delete c[field+'File']}
